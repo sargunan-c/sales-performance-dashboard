@@ -86,13 +86,16 @@ Full supporting evidence and recommendations are documented in [business_insight
 
 ---
 
-## Screenshots
+## Dashboard Preview
 
-> **Note**: Dashboard screenshots are pending capture (see [SCREENSHOT_CHECKLIST.md](assets/screenshots/SCREENSHOT_CHECKLIST.md)). Place exported PNGs in `assets/screenshots/` using the filenames below:
+### 1. Executive Overview
+![Executive Overview](assets/screenshots/01_executive_overview.jpg)
 
-- **Executive Overview**: `assets/screenshots/01_executive_overview.png`
-- **Product Performance**: `assets/screenshots/02_product_performance.png`
-- **Regional Performance**: `assets/screenshots/03_regional_performance.png`
+### 2. Product Performance
+![Product Performance](assets/screenshots/02_product_performance.jpg)
+
+### 3. Regional Performance
+![Regional Performance](assets/screenshots/03_regional_performance.jpg)
 
 ---
 
