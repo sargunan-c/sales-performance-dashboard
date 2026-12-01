@@ -1,0 +1,21 @@
+# Power BI Desktop local cache, settings, and backups
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/*.abf
+**/backup/
+~$*
+*.tmp
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python / Scratch artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env

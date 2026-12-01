@@ -1,0 +1,85 @@
+{
+  "name": "Sales Performance Dashboard Theme",
+  "dataColors": [
+    "#1B365D",
+    "#008080",
+    "#2E7D32",
+    "#ED6C02",
+    "#C62828",
+    "#4A6FA5",
+    "#5C8D89",
+    "#757575"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B365D",
+  "tableAccent": "#008080",
+  "good": "#2E7D32",
+  "neutral": "#ED6C02",
+  "bad": "#C62828",
+  "maximum": "#2E7D32",
+  "center": "#ED6C02",
+  "minimum": "#C62828",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 24,
+      "color": "#1B365D"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#1B365D"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 18,
+      "color": "#1B365D"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#333333"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E0E4E8"
+              }
+            },
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F7FA"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

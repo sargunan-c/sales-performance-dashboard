@@ -1,0 +1,165 @@
+table Global_Superstore_Cleaned
+	lineageTag: b0fbf0ef-317c-4a6f-8d90-7fdb2f2b78ab
+
+	column 'Row ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9eb8eba6-e51f-4057-a70f-63729ce14d2b
+		summarizeBy: none
+		sourceColumn: Row ID
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 8dcc02d2-dc12-49f5-9a7a-ba1e8ce63906
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e4bcdb1e-0f52-4df4-aa83-0b277ba9dcac
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4c50bb16-9681-4a80-a86f-3f2ac717f2fc
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Mode'
+		dataType: string
+		lineageTag: 1b371092-08fd-4b97-99dd-ca88a7480878
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 830c87f1-062d-4005-a7f6-8a89f24a57b8
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 3c0a3597-4946-49e0-92c0-91071ae7df44
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+	column Segment
+		dataType: string
+		lineageTag: 356a7b80-c1a4-4986-9eba-f8a8cadecc8b
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column City
+		dataType: string
+		lineageTag: e60b0181-b3c6-4ee9-9422-60ee11578fe2
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: e77eb4c3-2f3a-4b28-9419-37d2d4484035
+		summarizeBy: none
+		sourceColumn: State
+
+	column Country
+		dataType: string
+		lineageTag: cedd0f4e-379d-4a8c-9c17-a6ce8dfecd34
+		summarizeBy: none
+		sourceColumn: Country
+
+	column 'Postal Code'
+		dataType: string
+		lineageTag: 54900892-7d78-4460-be72-08e3c89728f6
+		summarizeBy: none
+		sourceColumn: Postal Code
+
+	column Market
+		dataType: string
+		lineageTag: cef7d006-b543-492b-bdf4-f5fb897ba280
+		summarizeBy: none
+		sourceColumn: Market
+
+	column Region
+		dataType: string
+		lineageTag: 7492fc1e-7d0b-473a-a47d-756c9166b534
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 2caed097-2475-4152-acb1-8d868854c2c9
+		summarizeBy: none
+		sourceColumn: Product ID
+
+	column Category
+		dataType: string
+		lineageTag: 55243b31-5738-4118-9d5d-74ade8869eb9
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Sub-Category
+		dataType: string
+		lineageTag: 65939b1a-7f41-476a-8fe1-f04efff3fcb5
+		summarizeBy: none
+		sourceColumn: Sub-Category
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: befe39bd-6d5e-463f-9065-38ff69cdcbda
+		summarizeBy: none
+		sourceColumn: Product Name
+
+	column Sales
+		dataType: double
+		lineageTag: 7be69626-a9b3-4744-950a-30ce2065e223
+		summarizeBy: none
+		sourceColumn: Sales
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: d7527ce3-aa4e-4924-b316-b9b07d76a5fc
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Discount
+		dataType: double
+		lineageTag: e9951dce-2437-48be-a82f-acef1147fec1
+		summarizeBy: none
+		sourceColumn: Discount
+
+	column Profit
+		dataType: double
+		lineageTag: d0551bc9-5c04-4f80-bda9-75833a437773
+		summarizeBy: none
+		sourceColumn: Profit
+
+	column 'Shipping Cost'
+		dataType: double
+		lineageTag: f4821ef2-90e2-413b-a89f-393874093783
+		summarizeBy: none
+		sourceColumn: Shipping Cost
+
+	column 'Order Priority'
+		dataType: string
+		lineageTag: a0c2aaff-0e08-470d-98b4-bbded8adb00c
+		summarizeBy: none
+		sourceColumn: Order Priority
+
+	partition Global_Superstore_Cleaned = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\csarg\.gemini\antigravity\scratch\Sales-Performance-Dashboard\data\processed\Global_Superstore_Cleaned.csv"),[Delimiter=",", Columns=24, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Row ID", Int64.Type}, {"Order ID", type text}, {"Order Date", type date}, {"Ship Date", type date}, {"Ship Mode", type text}, {"Customer ID", type text}, {"Customer Name", type text}, {"Segment", type text}, {"City", type text}, {"State", type text}, {"Country", type text}, {"Postal Code", type text}, {"Market", type text}, {"Region", type text}, {"Product ID", type text}, {"Category", type text}, {"Sub-Category", type text}, {"Product Name", type text}, {"Sales", type number}, {"Quantity", Int64.Type}, {"Discount", type number}, {"Profit", type number}, {"Shipping Cost", type number}, {"Order Priority", type text}})
+				in
+				    #"Changed Type"
+

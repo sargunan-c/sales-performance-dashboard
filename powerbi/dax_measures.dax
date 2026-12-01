@@ -1,0 +1,127 @@
+// ============================================================================
+// Sales Performance Dashboard — Power BI DAX Model & Measures
+// Fact Table: 'Global_Superstore_Cleaned'
+// Date Table: 'Dim_Date' (Mark as Date Table on 'Dim_Date'[Date])
+// Relationship: 'Dim_Date'[Date] (1) -> (*) 'Global_Superstore_Cleaned'[Order Date]
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. DATE DIMENSION TABLE (Create via Modeling -> New Table)
+// ----------------------------------------------------------------------------
+Dim_Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2011, 1, 1 ), DATE ( 2014, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Quarter Number", QUARTER ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "Year-Quarter", YEAR ( [Date] ) & "-Q" & QUARTER ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month Name", FORMAT ( [Date], "MMM" ),
+    "Month Full Name", FORMAT ( [Date], "MMMM" ),
+    "Year-Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Year-Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+)
+
+// ----------------------------------------------------------------------------
+// 2. CORE KPI MEASURES
+// ----------------------------------------------------------------------------
+
+// Format: Currency ($#,##0.00 or $#,##0)
+Total Revenue =
+SUM ( 'Global_Superstore_Cleaned'[Sales] )
+
+// Format: Currency ($#,##0.00 or $#,##0)
+Total Profit =
+SUM ( 'Global_Superstore_Cleaned'[Profit] )
+
+// Format: Whole Number (#,##0)
+Total Orders =
+DISTINCTCOUNT ( 'Global_Superstore_Cleaned'[Order ID] )
+
+// Format: Whole Number (#,##0)
+Total Quantity =
+SUM ( 'Global_Superstore_Cleaned'[Quantity] )
+
+// Format: Currency ($#,##0.00)
+Average Order Value =
+DIVIDE ( [Total Revenue], [Total Orders], 0 )
+
+// Format: Percentage (0.00%)
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Revenue], 0 )
+
+// Format: Percentage (0.00%)
+Average Discount % =
+AVERAGE ( 'Global_Superstore_Cleaned'[Discount] )
+
+// ----------------------------------------------------------------------------
+// 3. TIME INTELLIGENCE MEASURES
+// ----------------------------------------------------------------------------
+
+// Format: Currency ($#,##0.00)
+// Evaluates revenue at the selected month grain (or current filter context)
+Monthly Revenue =
+CALCULATE (
+    [Total Revenue],
+    VALUES ( 'Dim_Date'[Year-Month] )
+)
+
+// Format: Currency ($#,##0.00)
+Previous Month Revenue =
+CALCULATE (
+    [Total Revenue],
+    DATEADD ( 'Dim_Date'[Date], -1, MONTH )
+)
+
+// Format: Percentage (+0.00%;-0.00%;0.00%)
+Month-over-Month Growth % =
+VAR CurrentRev = [Total Revenue]
+VAR PrevRev = [Previous Month Revenue]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevRev ) && PrevRev <> 0,
+        DIVIDE ( CurrentRev - PrevRev, PrevRev )
+    )
+
+// Format: Currency ($#,##0.00)
+Previous Year Revenue =
+CALCULATE (
+    [Total Revenue],
+    SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] )
+)
+
+// Format: Percentage (+0.00%;-0.00%;0.00%)
+Year-over-Year Growth % =
+VAR CurrentRev = [Total Revenue]
+VAR PrevYearRev = [Previous Year Revenue]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevYearRev ) && PrevYearRev <> 0,
+        DIVIDE ( CurrentRev - PrevYearRev, PrevYearRev )
+    )
+
+// ----------------------------------------------------------------------------
+// 4. DIAGNOSTIC & CONDITIONAL FORMATTING MEASURES
+// ----------------------------------------------------------------------------
+
+// Format: Currency (+$#,##0;-$#,##0;$0)
+YoY Revenue Variance =
+VAR PrevYearRev = [Previous Year Revenue]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevYearRev ),
+        [Total Revenue] - PrevYearRev
+    )
+
+// Used for conditional formatting on Regional Performance visuals
+Region Performance Flag =
+VAR Margin = [Profit Margin %]
+VAR YoY = [Year-over-Year Growth %]
+RETURN
+    SWITCH (
+        TRUE (),
+        NOT ISBLANK ( YoY ) && YoY < 0, "Declining Revenue",
+        Margin < 0.05, "Critical Margin (<5%)",
+        Margin < 0.10, "Low Margin (5-10%)",
+        "Healthy"
+    )

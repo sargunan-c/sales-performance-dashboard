@@ -1,0 +1,210 @@
+table Dim_Date
+	lineageTag: d1e2f3a4-b5c6-7890-1234-567890abcdef
+	dataCategory: Time
+
+	measure 'Total Revenue' = SUM ( 'Global_Superstore_Cleaned'[Sales] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: m0000001-0000-0000-0000-000000000001
+
+	measure 'Total Profit' = SUM ( 'Global_Superstore_Cleaned'[Profit] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: m0000002-0000-0000-0000-000000000002
+
+	measure 'Total Orders' = DISTINCTCOUNT ( 'Global_Superstore_Cleaned'[Order ID] )
+		formatString: #,0
+		lineageTag: m0000003-0000-0000-0000-000000000003
+
+	measure 'Total Quantity' = SUM ( 'Global_Superstore_Cleaned'[Quantity] )
+		formatString: #,0
+		lineageTag: m0000004-0000-0000-0000-000000000004
+
+	measure 'Average Order Value' = DIVIDE ( [Total Revenue], [Total Orders], 0 )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: m0000005-0000-0000-0000-000000000005
+
+	measure 'Profit Margin %' = DIVIDE ( [Total Profit], [Total Revenue], 0 )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: m0000006-0000-0000-0000-000000000006
+
+	measure 'Average Discount %' = AVERAGE ( 'Global_Superstore_Cleaned'[Discount] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: m0000007-0000-0000-0000-000000000007
+
+	measure 'Monthly Revenue' =
+			CALCULATE (
+			    [Total Revenue],
+			    VALUES ( 'Dim_Date'[Year-Month] )
+			)
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: m0000008-0000-0000-0000-000000000008
+		lineageTag: 76b9067a-dcb1-4565-a6fa-819497d4b04c
+
+	measure 'Previous Month Revenue' =
+			CALCULATE (
+			    [Total Revenue],
+			    DATEADD ( 'Dim_Date'[Date], -1, MONTH )
+			)
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: m0000009-0000-0000-0000-000000000009
+		lineageTag: b7859176-8384-4c8f-93a4-4715fbdcb6db
+
+	measure 'Month-over-Month Growth %' =
+			VAR CurrentRev = [Total Revenue]
+			VAR PrevRev = [Previous Month Revenue]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( PrevRev ) && PrevRev <> 0,
+			        DIVIDE ( CurrentRev - PrevRev, PrevRev )
+			    )
+			formatString: +0.00%;-0.00%;0.00%
+			lineageTag: m0000010-0000-0000-0000-000000000010
+		lineageTag: 3b1b662d-3b7d-444c-8c4f-c2b20920bd69
+
+	measure 'Previous Year Revenue' =
+			CALCULATE (
+			    [Total Revenue],
+			    SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] )
+			)
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: m0000011-0000-0000-0000-000000000011
+		lineageTag: ab79da92-7756-4c73-940c-5213a863dee6
+
+	measure 'Year-over-Year Growth %' =
+			VAR CurrentRev = [Total Revenue]
+			VAR PrevYearRev = [Previous Year Revenue]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( PrevYearRev ) && PrevYearRev <> 0,
+			        DIVIDE ( CurrentRev - PrevYearRev, PrevYearRev )
+			    )
+			formatString: +0.00%;-0.00%;0.00%
+			lineageTag: m0000012-0000-0000-0000-000000000012
+		lineageTag: 145095fe-0d59-4926-abec-7152e309df7f
+
+	measure 'YoY Revenue Variance' =
+			VAR PrevYearRev = [Previous Year Revenue]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( PrevYearRev ),
+			        [Total Revenue] - PrevYearRev
+			    )
+			formatString: +\$#,0;-\$#,0;\$0
+			lineageTag: m0000013-0000-0000-0000-000000000013
+		lineageTag: 026e9e34-616e-46bb-829f-78286e26890d
+
+	measure 'Region Performance Flag' =
+			VAR Margin = [Profit Margin %]
+			VAR YoY = [Year-over-Year Growth %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT ISBLANK ( YoY ) && YoY < 0, "Declining Revenue",
+			        Margin < 0.05, "Critical Margin (<5%)",
+			        Margin < 0.10, "Low Margin (5-10%)",
+			        "Healthy"
+			    )
+			lineageTag: m0000014-0000-0000-0000-000000000014
+		lineageTag: cfee5d76-757f-45c6-b05d-18a567366bb4
+
+	measure 'SubCategory Profit Color' = IF ( [Total Profit] < 0, "#C62828", "#1B365D" )
+		lineageTag: m0000015-0000-0000-0000-000000000015
+
+	measure 'Region Margin Color' =
+			VAR Margin = [Profit Margin %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        Margin < 0.05, "#C62828",
+			        Margin < 0.10, "#ED6C02",
+			        "#008080"
+			    )
+			lineageTag: m0000016-0000-0000-0000-000000000016
+		lineageTag: 1d1479b0-6f6c-4bcc-9b7a-68aab15cd45f
+
+	measure 'YoY Growth Font Color' = IF ( NOT ISBLANK ( [Year-over-Year Growth %] ) && [Year-over-Year Growth %] < 0, "#C62828", "#333333" )
+		lineageTag: m0000017-0000-0000-0000-000000000017
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 4ccb13e2-f966-4c4c-ba3d-0b59932443fb
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1dcc9958-5823-49fa-b319-adc1bff5a379
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Quarter Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: de43b938-3b0d-45ea-a6dc-613154e26219
+		summarizeBy: none
+		sourceColumn: [Quarter Number]
+
+	column Quarter
+		dataType: string
+		lineageTag: 298ffc9f-3a75-43b8-9f65-37d7197f4450
+		summarizeBy: none
+		sourceColumn: [Quarter]
+
+	column Year-Quarter
+		dataType: string
+		lineageTag: 1f72a95c-43ac-436f-b676-3f59d0e779ec
+		summarizeBy: none
+		sourceColumn: [Year-Quarter]
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6312ca3f-63df-4540-bb7b-07bbb9d1ad26
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 572fa2ae-9269-407e-99ef-780d2ff5acbd
+		summarizeBy: none
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month Number'
+
+	column 'Month Full Name'
+		dataType: string
+		lineageTag: 6fdc9f27-2b76-4c92-ab4d-f52acaa0ae3f
+		summarizeBy: none
+		sourceColumn: [Month Full Name]
+
+	column Year-Month
+		dataType: string
+		lineageTag: 2bb81448-cca4-4731-baa9-ff29830ea255
+		summarizeBy: none
+		sourceColumn: [Year-Month]
+		sortByColumn: 'Year-Month Sort'
+
+	column 'Year-Month Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f7f934c-e9d2-4e7e-8572-ddd792312d24
+		summarizeBy: none
+		sourceColumn: [Year-Month Sort]
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2011, 1, 1 ), DATE ( 2014, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Quarter Number", QUARTER ( [Date] ),
+				    "Quarter", "Q" & QUARTER ( [Date] ),
+				    "Year-Quarter", YEAR ( [Date] ) & "-Q" & QUARTER ( [Date] ),
+				    "Month Number", MONTH ( [Date] ),
+				    "Month Name", FORMAT ( [Date], "MMM" ),
+				    "Month Full Name", FORMAT ( [Date], "MMMM" ),
+				    "Year-Month", FORMAT ( [Date], "YYYY-MM" ),
+				    "Year-Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				)
+
